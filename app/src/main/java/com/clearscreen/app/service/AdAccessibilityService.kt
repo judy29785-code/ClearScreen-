@@ -21,6 +21,10 @@ class AdAccessibilityService : AccessibilityService() {
 
         val root = rootInActiveWindow ?: return
         val packageName = event.packageName?.toString() ?: return
+        val prefs = getSharedPreferences("settings", MODE_PRIVATE)
+        val allowed = prefs.getStringSet("enabled_packages", emptySet()) ?: emptySet()
+        if (packageName !in allowed) return
+
         val pageText = buildString {
             append(event.text.joinToString(" "))
             append(" ")
@@ -29,21 +33,22 @@ class AdAccessibilityService : AccessibilityService() {
             append(root.text ?: "")
         }.lowercase(Locale.ROOT)
 
-        val hasAdContext = adContext.any { pageText.contains(it) }
-        if (!hasAdContext) return
+        if (adContext.none { pageText.contains(it) }) return
 
         val target = findActionNode(root) ?: return
         val clicked = target.performAction(AccessibilityNodeInfo.ACTION_CLICK)
         if (clicked) {
-            AdEventStore(applicationContext).use { it.record(packageName, "点击明确的广告跳过/关闭控件") }
+            AdEventStore(applicationContext).use {
+                it.record(packageName, "点击明确的广告跳过/关闭控件")
+            }
         }
     }
 
     private fun findActionNode(node: AccessibilityNodeInfo): AccessibilityNodeInfo? {
         val label = listOfNotNull(node.text?.toString(), node.contentDescription?.toString())
             .joinToString(" ").lowercase(Locale.ROOT)
-        val isAction = actionLabels.any { label == it || label.contains(it) }
-        if (isAction && node.isEnabled && node.isClickable) return node
+        if (actionLabels.any { label == it || label.contains(it) } &&
+            node.isEnabled && node.isClickable) return node
 
         for (index in 0 until node.childCount) {
             val child = node.getChild(index) ?: continue
