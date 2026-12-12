@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">清屏</string>
+    <string name="accessibility_description">识别页面中明确标记的广告跳过或关闭控件。不会保证识别所有广告。</string>
+</resources>
