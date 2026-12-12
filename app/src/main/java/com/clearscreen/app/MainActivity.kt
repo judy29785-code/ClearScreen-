@@ -8,6 +8,7 @@ import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -16,10 +17,13 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -29,6 +33,24 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: android.os.Bundle?) {
         super.onCreate(savedInstanceState)
         setContent { ClearScreenApp() }
+    }
+}
+
+@Composable
+private fun BrandMark(modifier: Modifier = Modifier.size(40.dp)) {
+    Canvas(modifier) {
+        val center = Offset(size.width / 2f, size.height / 2f)
+        val radius = size.minDimension * 0.43f
+        val color = androidx.compose.ui.graphics.Color(0xFFC65D3B)
+        for (i in 0 until 12) {
+            val angle = Math.PI * 2.0 * i / 12.0
+            val inner = radius * 0.20f
+            val outer = if (i % 2 == 0) radius else radius * 0.72f
+            val start = Offset(center.x + kotlin.math.cos(angle).toFloat() * inner, center.y + kotlin.math.sin(angle).toFloat() * inner)
+            val end = Offset(center.x + kotlin.math.cos(angle).toFloat() * outer, center.y + kotlin.math.sin(angle).toFloat() * outer)
+            drawLine(color, start, end, strokeWidth = size.minDimension * 0.075f, cap = StrokeCap.Round)
+        }
+        drawCircle(color, radius = size.minDimension * 0.055f, center = center)
     }
 }
 
@@ -53,19 +75,33 @@ private fun ClearScreenApp() {
     val enabled = remember(refresh) { isAccessibilityEnabled(context) }
 
     MaterialTheme(
-        colorScheme = darkColorScheme(
-            primary = androidx.compose.ui.graphics.Color(0xFFB6F09C),
-            background = androidx.compose.ui.graphics.Color(0xFF10120F),
-            surface = androidx.compose.ui.graphics.Color(0xFF191C18)
+        colorScheme = lightColorScheme(
+            primary = androidx.compose.ui.graphics.Color(0xFFC65D3B),
+            onPrimary = androidx.compose.ui.graphics.Color(0xFFFFFFFF),
+            secondary = androidx.compose.ui.graphics.Color(0xFF8A6B57),
+            background = androidx.compose.ui.graphics.Color(0xFFF7F4ED),
+            onBackground = androidx.compose.ui.graphics.Color(0xFF28231F),
+            surface = androidx.compose.ui.graphics.Color(0xFFFFFEFA),
+            onSurface = androidx.compose.ui.graphics.Color(0xFF28231F),
+            surfaceVariant = androidx.compose.ui.graphics.Color(0xFFEDE7DD),
+            onSurfaceVariant = androidx.compose.ui.graphics.Color(0xFF756B62)
         )
     ) {
         Scaffold(
+            containerColor = MaterialTheme.colorScheme.background,
             topBar = {
                 TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = MaterialTheme.colorScheme.background,
+                        titleContentColor = MaterialTheme.colorScheme.onBackground
+                    ),
                     title = {
-                        Column {
-                            Text("CLEARSCREEN", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black)
-                            Text("让屏幕更干净", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                            BrandMark()
+                            Column {
+                                Text("CLEARSCREEN", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                                Text("让屏幕更干净", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
                     }
                 )
